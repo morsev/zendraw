@@ -1,0 +1,5 @@
+*.exe
+dist/
+web/main.wasm
+cmd/installer/assets/zendraw.exe
+.zendraw-dev-scene.json

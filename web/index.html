@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZenDraw</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <textarea id="text-editor" spellcheck="false" aria-label="Text editor" hidden></textarea>
+
+  <button class="brand-mark" id="brand-mark" type="button" data-tooltip="Files & Commands (Ctrl+Shift+P)">
+    <img src="icon.svg" alt="" width="16" height="16" />
+    <span>zendraw</span>
+    <span class="brand-sep">/</span>
+    <span id="active-file-name">main</span>
+  </button>
+
+  <div class="top-actions" id="top-actions" role="group" aria-label="Scene actions">
+    <button id="btn-undo" class="action-btn" type="button" data-tooltip="Undo (Ctrl+Z)" aria-label="Undo">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 14L4 9l5-5" />
+        <path d="M4 9h10a5 5 0 0 1 0 10h-2" />
+      </svg>
+    </button>
+    <button id="btn-redo" class="action-btn" type="button" data-tooltip="Redo (Ctrl+Y)" aria-label="Redo">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 14l5-5-5-5" />
+        <path d="M20 9H10a5 5 0 0 0 0 10h2" />
+      </svg>
+    </button>
+    <button id="btn-export" class="action-btn" type="button" data-tooltip="Export JSON (Ctrl+S)" aria-label="Export JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4v11" />
+        <path d="M8 11l4 4 4-4" />
+        <path d="M5 19h14" />
+      </svg>
+    </button>
+    <button id="btn-clear" class="action-btn" type="button" data-tooltip="Clear" aria-label="Clear">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12" />
+      </svg>
+    </button>
+    <span class="divider" aria-hidden="true"></span>
+    <button id="zoom-pill" class="zoom-pill" type="button" title="Reset view (0)">100%</button>
+  </div>
+
+  <div id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing tools">
+    <div class="tool-group" role="group" aria-label="Tools">
+      <div class="tool-indicator" id="tool-indicator" aria-hidden="true"></div>
+      <button class="tool-btn" type="button" data-tool="select" data-tooltip="Select · V" aria-label="Select">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 3l14 9-6.5 1.8L10 20z" />
+        </svg>
+      </button>
+      <button class="tool-btn active" type="button" data-tool="draw" data-tooltip="Draw · D" aria-label="Draw">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20l4.2-1 9.8-9.8a2.2 2.2 0 0 0-3.2-3.2L5 15.8z" />
+          <path d="M13.5 7.5l3 3" />
+        </svg>
+      </button>
+      <button class="tool-btn" type="button" data-tool="rect" data-tooltip="Box · R" aria-label="Box">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4.5" y="4.5" width="15" height="15" rx="3.5" />
+        </svg>
+      </button>
+      <button class="tool-btn" type="button" data-tool="text" data-tooltip="Text · T" aria-label="Text">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 6h14M12 6v13M8.5 19h7" />
+        </svg>
+      </button>
+      <button class="tool-btn" type="button" data-tool="link" data-tooltip="Link · L" aria-label="Link">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 17C9 9 14 7 19 7" />
+          <path d="M15 4l4 3-3.5 3.5" />
+        </svg>
+      </button>
+      <button class="tool-btn" type="button" data-tool="eraser" data-tooltip="Eraser · E" aria-label="Eraser">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14.5 4.5l5 5-9.5 9.5H5.5l-2-2z" />
+          <path d="M11 19h9" />
+        </svg>
+      </button>
+    </div>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <div class="tool-group" role="group" aria-label="Colors">
+      <button class="color-btn active" type="button" data-color="#E2E2E2" aria-label="Primary ink color" style="--swatch: #E2E2E2;"></button>
+      <button class="color-btn" type="button" data-color="#D49A6A" aria-label="Warm amber color" style="--swatch: #D49A6A;"></button>
+      <button class="color-btn" type="button" data-color="#6B9AC4" aria-label="Slate blue color" style="--swatch: #6B9AC4;"></button>
+      <button class="color-btn" type="button" data-color="#8A8A8A" aria-label="Muted gray color" style="--swatch: #8A8A8A;"></button>
+    </div>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <div class="tool-group" role="group" aria-label="Stroke sizes">
+      <button class="size-btn" type="button" data-size="2.5" aria-label="Fine stroke">
+        <span class="size-dot size-sm"></span>
+      </button>
+      <button class="size-btn active" type="button" data-size="4.0" aria-label="Medium stroke">
+        <span class="size-dot size-md"></span>
+      </button>
+      <button class="size-btn" type="button" data-size="6.5" aria-label="Bold stroke">
+        <span class="size-dot size-lg"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="palette-backdrop" class="palette-backdrop" hidden>
+    <div id="palette-modal" class="palette-modal" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="palette-head">
+        <svg class="palette-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="palette-input" type="text" placeholder="Open file or type > for commands..." autocomplete="off" spellcheck="false" />
+        <kbd class="palette-kbd">ESC</kbd>
+      </div>
+      <div id="palette-list" class="palette-list">
+        <div id="palette-highlight" class="palette-highlight" aria-hidden="true"></div>
+      </div>
+      <div class="palette-foot">
+        <span>↑↓ navigate</span>
+        <span>↵ select</span>
+        <span>Ctrl+N new file</span>
+        <span>Ctrl+Shift+P commands</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="wasm_exec.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
